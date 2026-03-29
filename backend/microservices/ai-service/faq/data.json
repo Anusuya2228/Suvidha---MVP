@@ -1,0 +1,12 @@
+[
+  { "faqId": "faq-001", "question": "How do I pay my electricity bill?", "answer": "Go to Pay Bills, select Electricity, enter your consumer number, view the bill and click Pay Now.", "category": "Utility" },
+  { "faqId": "faq-002", "question": "How do I file a grievance?", "answer": "Go to File Grievance, select the issue type, describe the problem, optionally attach a photo, and submit. You will receive a reference number.", "category": "Grievance" },
+  { "faqId": "faq-003", "question": "How do I track my complaint?", "answer": "Go to Track Status and enter your reference number. You can also scan the QR code from your submission confirmation.", "category": "Grievance" },
+  { "faqId": "faq-004", "question": "Can I use the app offline?", "answer": "Yes! You can file grievances offline. They will be saved locally and automatically synced when you reconnect to the internet.", "category": "General" },
+  { "faqId": "faq-005", "question": "How do I apply for a pension?", "answer": "Go to Services, select Social Welfare, then Pension Application. Fill in your Aadhaar number and date of birth.", "category": "Social Welfare" },
+  { "faqId": "faq-006", "question": "How do I renew my driving license?", "answer": "Go to Services, select Transport, then Driving License Renewal. Enter your license number and current expiry date.", "category": "Transport" },
+  { "faqId": "faq-007", "question": "How do I pay property tax?", "answer": "Go to Services, select Municipal, then Property Tax. Enter your property ID and financial year.", "category": "Municipal" },
+  { "faqId": "faq-008", "question": "What is Video KYC?", "answer": "Video KYC is identity verification using your webcam. You complete a liveness check and capture your Aadhaar or PAN card.", "category": "KYC" },
+  { "faqId": "faq-009", "question": "How do I book a bus ticket?", "answer": "Go to Services, select Commercial, then Bus Ticket. Enter your origin, destination, travel date and number of passengers.", "category": "Commercial" },
+  { "faqId": "faq-010", "question": "What languages does SUVIDHA support?", "answer": "SUVIDHA supports English, Hindi, Tamil, Telugu, and Marathi. You can change the language from the top navigation bar.", "category": "General" }
+]

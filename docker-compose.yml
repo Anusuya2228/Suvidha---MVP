@@ -1,0 +1,205 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg15
+    environment:
+      POSTGRES_DB: suvidha
+      POSTGRES_USER: suvidha_user
+      POSTGRES_PASSWORD: suvidha_pass
+    volumes:
+      - ./backend/shared/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U suvidha_user -d suvidha"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  auth-service:
+    build: ./backend/microservices/auth-service
+    ports:
+      - "3001:3001"
+    restart: on-failure
+    environment:
+      PORT: 3001
+      JWT_SECRET: suvidha_jwt_secret_dev
+      REDIS_URL: redis://redis:6379
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: suvidha
+      DB_USER: suvidha_user
+      DB_PASSWORD: suvidha_pass
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  utility-service:
+    build: ./backend/microservices/electricity-service
+    ports:
+      - "3002:3002"
+    restart: on-failure
+    environment:
+      PORT: 3002
+      REDIS_URL: redis://redis:6379
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: suvidha
+      DB_USER: suvidha_user
+      DB_PASSWORD: suvidha_pass
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  grievance-service:
+    build: ./backend/microservices/grievance-service
+    ports:
+      - "3003:3003"
+    restart: on-failure
+    environment:
+      PORT: 3003
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: suvidha
+      DB_USER: suvidha_user
+      DB_PASSWORD: suvidha_pass
+      AI_SERVICE_URL: http://ai-service:3004
+      NOTIFICATION_SERVICE_URL: http://notification-service:3006
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ai-service:
+    build: ./backend/microservices/ai-service
+    ports:
+      - "3004:3004"
+    restart: on-failure
+    environment:
+      PORT: 3004
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: suvidha
+      DB_USER: suvidha_user
+      DB_PASSWORD: suvidha_pass
+      REDIS_URL: redis://redis:6379
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      HF_API_KEY: ${HF_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  kyc-service:
+    build: ./backend/microservices/kyc-service
+    ports:
+      - "3005:3005"
+    restart: on-failure
+    environment:
+      PORT: 3005
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: suvidha
+      DB_USER: suvidha_user
+      DB_PASSWORD: suvidha_pass
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  notification-service:
+    build: ./backend/microservices/notification-service
+    ports:
+      - "3006:3006"
+    restart: on-failure
+    environment:
+      PORT: 3006
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: suvidha
+      DB_USER: suvidha_user
+      DB_PASSWORD: suvidha_pass
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: mailto:admin@suvidha.gov.in
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  analytics-service:
+    build: ./backend/microservices/analytics-service
+    ports:
+      - "3007:3007"
+    restart: on-failure
+    environment:
+      PORT: 3007
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: suvidha
+      DB_USER: suvidha_user
+      DB_PASSWORD: suvidha_pass
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  admin-service:
+    build: ./backend/microservices/admin-service
+    ports:
+      - "3008:3008"
+    restart: on-failure
+    environment:
+      PORT: 3008
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: suvidha
+      DB_USER: suvidha_user
+      DB_PASSWORD: suvidha_pass
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-suvidha_jwt_secret_dev}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_AUTH_URL: http://localhost:3001
+        VITE_UTIL_URL: http://localhost:3002
+        VITE_GRIEV_URL: http://localhost:3003
+        VITE_AI_URL: http://localhost:3004
+        VITE_KYC_URL: http://localhost:3005
+        VITE_NOTIF_URL: http://localhost:3006
+        VITE_ANALYTICS_URL: http://localhost:3007
+        VITE_ADMIN_URL: http://localhost:3008
+        VITE_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+    ports:
+      - "3000:80"
+    depends_on:
+      - auth-service
+      - utility-service
+      - grievance-service
+
+volumes:
+  postgres_data:
